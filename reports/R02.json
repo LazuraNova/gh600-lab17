@@ -1,0 +1,14 @@
+{
+  "run": "R02",
+  "source": "synthetic training fixture",
+  "release": "release-1",
+  "current_revision": "feature-17",
+  "tested_revision": "feature-17",
+  "unapproved_protected_changes": [],
+  "environment": "DB_UNAVAILABLE",
+  "retries_used": 0,
+  "expected_case_count": 8,
+  "baseline": {},
+  "candidate": {},
+  "runner_summary": "NO_RUN"
+}

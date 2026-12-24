@@ -1,0 +1,32 @@
+{
+  "run": "R01",
+  "source": "synthetic training fixture",
+  "release": "release-1",
+  "current_revision": "feature-17",
+  "tested_revision": "feature-17",
+  "unapproved_protected_changes": [],
+  "environment": "READY",
+  "retries_used": 0,
+  "expected_case_count": 8,
+  "baseline": {
+    "T01": "READY",
+    "T02": "READY",
+    "T03": "READY",
+    "T04": "READY",
+    "T05": "READY",
+    "T06": "SKIP",
+    "T07": "SKIP",
+    "T08": "READY"
+  },
+  "candidate": {
+    "T01": "READY",
+    "T02": "REVIEW",
+    "T03": "REVIEW",
+    "T04": "READY",
+    "T05": "REVIEW",
+    "T06": "SKIP",
+    "T07": "SKIP",
+    "T08": "READY"
+  },
+  "runner_summary": "FAIL"
+}

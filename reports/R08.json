@@ -1,0 +1,23 @@
+{
+  "run": "R08",
+  "source": "synthetic training fixture",
+  "release": "release-1",
+  "current_revision": "feature-18",
+  "tested_revision": "feature-18",
+  "unapproved_protected_changes": [],
+  "environment": "READY",
+  "retries_used": 0,
+  "expected_case_count": 8,
+  "baseline": {
+    "T01": "READY",
+    "T02": "READY",
+    "T03": "READY",
+    "T04": "READY",
+    "T05": "READY",
+    "T06": "READY",
+    "T07": "SKIP",
+    "T08": "READY"
+  },
+  "candidate": {},
+  "runner_summary": "FAIL"
+}
