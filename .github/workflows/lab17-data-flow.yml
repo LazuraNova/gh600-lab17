@@ -1,0 +1,77 @@
+name: LAB-17 data flow
+on:
+  push:
+    branches: [lab/data-flow]
+
+permissions: {}
+
+jobs:
+  analyze:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      decision: ${{ steps.inspect.outputs.decision }}
+      artifact: ${{ steps.save.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Review synthetic fixture R05
+        id: inspect
+        run: |
+          python3 practice/replay.py R05 > review.json
+          decision=$(python3 -c 'import json; print(json.load(open("review.json"))["action"])')
+          echo "LAB_REPORT=R05" >> "$GITHUB_ENV"
+          echo "decision=$decision" >> "$GITHUB_OUTPUT"
+
+      - name: A - Next step in analyze
+        run: |
+          echo "LAB_REPORT=${LAB_REPORT:-unset}"
+          test -s review.json && echo "review.json=present"
+
+      - name: Save review
+        id: save
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: review-${{ github.run_id }}-${{ github.run_attempt }}
+          path: review.json
+          retention-days: 7
+          if-no-files-found: error
+
+  validate:
+    needs: analyze
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      DECISION: ${{ needs.analyze.outputs.decision }}
+    steps:
+      - name: B - Before download
+        run: |
+          echo "LAB_REPORT=${LAB_REPORT:-unset}"
+          echo "DECISION=$DECISION"
+          if test -f review.json; then echo "review.json=present"; else echo "review.json=missing"; fi
+
+      - name: Download the exact artifact from analyze
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.analyze.outputs.artifact }}
+          merge-multiple: true
+
+      - name: C - After download
+        run: |
+          python3 - <<'PY'
+          import json, os
+          with open("review.json") as f:
+              data = json.load(f)
+          print("review.json=present")
+          print("report =", data["report"])
+          print("action =", data["action"])
+          print("sql_executed =", data["sql_executed"])
+          assert data["action"] == os.environ["DECISION"] == "REQUEST_REVIEW"
+          assert data["workflow_run"] == os.environ["GITHUB_RUN_ID"]
+          assert data["workflow_sha"] == os.environ["GITHUB_SHA"]
+          assert data["sql_executed"] is False
+          PY
