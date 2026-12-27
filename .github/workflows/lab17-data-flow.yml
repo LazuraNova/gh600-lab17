@@ -13,6 +13,7 @@ jobs:
       contents: read
     outputs:
       decision: ${{ steps.inspect.outputs.decision }}
+      lab-report: ${{ steps.inspect.outputs.lab-report }}
       artifact: ${{ steps.save.outputs.artifact-id }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -22,10 +23,12 @@ jobs:
       - name: Review synthetic fixture R05
         id: inspect
         run: |
-          python3 practice/replay.py R05 > review.json
+          report=R05
+          python3 practice/replay.py "$report" > review.json
           decision=$(python3 -c 'import json; print(json.load(open("review.json"))["action"])')
-          echo "LAB_REPORT=R05" >> "$GITHUB_ENV"
+          echo "LAB_REPORT=$report" >> "$GITHUB_ENV"
           echo "decision=$decision" >> "$GITHUB_OUTPUT"
+          echo "lab-report=$report" >> "$GITHUB_OUTPUT"
 
       - name: A - Next step in analyze
         run: |
@@ -47,10 +50,11 @@ jobs:
     timeout-minutes: 5
     env:
       DECISION: ${{ needs.analyze.outputs.decision }}
+      LAB_REPORT: ${{ needs.analyze.outputs.lab-report }}
     steps:
       - name: B - Before download
         run: |
-          echo "LAB_REPORT=${LAB_REPORT:-unset}"
+          echo "LAB_REPORT=$LAB_REPORT"
           echo "DECISION=$DECISION"
           if test -f review.json; then echo "review.json=present"; else echo "review.json=missing"; fi
 
